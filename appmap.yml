@@ -1,0 +1,6 @@
+name: rad-security-mcp-server
+language: javascript
+appmap_dir: tmp/appmap
+packages:
+- path: src
+- path: dist
