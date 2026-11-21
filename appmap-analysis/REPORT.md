@@ -10,8 +10,8 @@ built server (`dist/index.js`) in one of its transport modes.
 > ⚠️ **How this analysis works.** AppMap records every function call, argument, return value and
 > HTTP request while the code runs. The existing tests (12, all passing) check helper functions;
 > none starts the server. Four scenario tests were written for this analysis: each starts the real
-> server, stdio or HTTP, against a fake RAD API on 127.0.0.1 that counts logins and can fail on
-> purpose. **The RAD API was a test stand-in: no RAD account, key or real data was used.** Every
+> server, stdio or HTTP, against a mock RAD API on 127.0.0.1 that counts logins and can fail on
+> purpose. **The RAD API was a mock: no RAD account, key or real data was used.** Every
 > test asserts what a caller should see, so a failing test is a finding. Produced with the beta
 > `appmap-analyze` skill.
 
