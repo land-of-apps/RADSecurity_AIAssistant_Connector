@@ -1,0 +1,174 @@
+TAP version 13
+# Subtest: base64 workflow IDs reach the API unencoded
+ok 1 - base64 workflow IDs reach the API unencoded
+  ---
+  duration_ms: 0.721928
+  type: 'test'
+  ...
+# Subtest: values that could leave their path segment stay encoded
+ok 2 - values that could leave their path segment stay encoded
+  ---
+  duration_ms: 0.148202
+  type: 'test'
+  ...
+# Subtest: hosted: an access-key credential authenticates once for repeated calls
+not ok 3 - hosted: an access-key credential authenticates once for repeated calls
+  ---
+  duration_ms: 414.921755
+  type: 'test'
+  location: '/src/test/appmap-scenarios.test.mjs:85:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    3 tool calls made 3 logins
+    
+    3 !== 1
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 1
+  actual: 3
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///src/test/appmap-scenarios.test.mjs:98:12)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+# Subtest: local HTTP mode: a request from another website's page is refused
+not ok 4 - local HTTP mode: a request from another website's page is refused
+  ---
+  duration_ms: 282.873261
+  type: 'test'
+  location: '/src/test/appmap-scenarios.test.mjs:105:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    preflight 204 (allow-origin *), call 200, body mentions cluster-1: true
+    
+    200 !== 403
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 403
+  actual: 200
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///src/test/appmap-scenarios.test.mjs:136:12)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: stdio: a tool call that fails upstream is marked as an error
+not ok 5 - stdio: a tool call that fails upstream is marked as an error
+  ---
+  duration_ms: 257.502875
+  type: 'test'
+  location: '/src/test/appmap-scenarios.test.mjs:145:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    isError=undefined, content=[{"type":"text","text":"{\"error\":\"HTTP error! status: 500 error: {\\n  \\\"message\\\": \\\"upstream failure\\\"\\n}\"}"}]
+    + actual - expected
+    
+    + undefined
+    - true
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///src/test/appmap-scenarios.test.mjs:155:12)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: stdio: a successful tool call is logged as completed
+not ok 6 - stdio: a successful tool call is logged as completed
+  ---
+  duration_ms: 580.004568
+  type: 'test'
+  location: '/src/test/appmap-scenarios.test.mjs:162:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    1 tool_invoked, 0 tool_execution_completed
+    
+    0 !== 1
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 1
+  actual: 0
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///src/test/appmap-scenarios.test.mjs:176:12)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: account mode: tools and arguments are unchanged
+ok 7 - account mode: tools and arguments are unchanged
+  ---
+  duration_ms: 271.567393
+  type: 'test'
+  ...
+# Subtest: tenant mode: tools require account_id, except tenant-level ones
+ok 8 - tenant mode: tools require account_id, except tenant-level ones
+  ---
+  duration_ms: 218.263537
+  type: 'test'
+  ...
+# Subtest: tenant mode: list_accounts returns the tenant's children, trimmed to id and name
+ok 9 - tenant mode: list_accounts returns the tenant's children, trimmed to id and name
+  ---
+  duration_ms: 248.381943
+  type: 'test'
+  ...
+# Subtest: tenant mode: a child account is routed to that account
+ok 10 - tenant mode: a child account is routed to that account
+  ---
+  duration_ms: 258.786921
+  type: 'test'
+  ...
+# Subtest: tenant mode: base64 workflow IDs reach the API unencoded
+ok 11 - tenant mode: base64 workflow IDs reach the API unencoded
+  ---
+  duration_ms: 274.057569
+  type: 'test'
+  ...
+# Subtest: tenant mode: missing, foreign and tenant account IDs are rejected without running the tool
+ok 12 - tenant mode: missing, foreign and tenant account IDs are rejected without running the tool
+  ---
+  duration_ms: 262.726939
+  type: 'test'
+  ...
+# Subtest: tenant mode: tenant-level tools don't need an account
+ok 13 - tenant mode: tenant-level tools don't need an account
+  ---
+  duration_ms: 244.633024
+  type: 'test'
+  ...
+# Subtest: tenant mode: read-only by default, enforced on call as well as in the list
+ok 14 - tenant mode: read-only by default, enforced on call as well as in the list
+  ---
+  duration_ms: 219.11781
+  type: 'test'
+  ...
+# Subtest: tenant mode: RAD_SECURITY_READONLY=false enables writes
+ok 15 - tenant mode: RAD_SECURITY_READONLY=false enables writes
+  ---
+  duration_ms: 225.040097
+  type: 'test'
+  ...
+# Subtest: hosted: credential forms, read-only header, and rejected credentials
+ok 16 - hosted: credential forms, read-only header, and rejected credentials
+  ---
+  duration_ms: 433.14907
+  type: 'test'
+  ...
+1..16
+# tests 16
+# suites 0
+# pass 12
+# fail 4
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 18505.143
