@@ -1,0 +1,43 @@
+{
+  "title": "After the fix: a failed call is marked as an error",
+  "subtitle": "AppMap recording of the finding's test (stdio), after the fix \u00b7 appmap-fix branch",
+  "pageTitle": "Error flag fix",
+  "hide": [
+    "main",
+    "toolInputSchema",
+    "isToolkitEnabled",
+    "withRequiredAccountId",
+    "getAccountId",
+    "apiPath",
+    "encodeSegment",
+    "assertSafeEndpoint",
+    "getBaseUrl",
+    "getToken",
+    "isTokenValid",
+    "parseResponseBody"
+  ],
+  "steps": [
+    {
+      "at": "getLogContext#1",
+      "heading": "1 \u00b7 The agent calls list_clusters"
+    },
+    {
+      "at": "listClusters",
+      "heading": "2 \u00b7 The RAD API answers 500"
+    }
+  ],
+  "notes": [
+    {
+      "after": "getLogContext#2",
+      "kind": "ok",
+      "mono": true,
+      "heading": "index.ts, the tool handler's catch block",
+      "lines": [
+        "return {",
+        "  content: [{ type: \"text\", text: JSON.stringify({ error }) }],",
+        "  isError: true,   // new",
+        "};"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,55 @@
+{
+  "title": "After the fix: the second call reuses the first call's login",
+  "subtitle": "AppMap recording of the second of three tool calls (hosted mode), after the fix \u00b7 appmap-fix branch",
+  "pageTitle": "Login reuse fix",
+  "hide": [
+    "toolkitFiltersForRequest",
+    "newServer",
+    "toolInputSchema",
+    "getAccountId",
+    "apiPath",
+    "encodeSegment",
+    "assertSafeEndpoint",
+    "getBaseUrl",
+    "parseResponseBody",
+    "getLogContext"
+  ],
+  "steps": [
+    {
+      "at": "clientForRequest",
+      "heading": "1 \u00b7 The client is in the cache"
+    },
+    {
+      "at": "listClusters",
+      "heading": "2 \u00b7 Its session token is still valid"
+    }
+  ],
+  "notes": [
+    {
+      "end": "cachedClient",
+      "kind": "ok",
+      "mono": true,
+      "heading": "recorded return value",
+      "lines": [
+        "tokenCache: { token: 'session-1', expiry: \u202604:01 }"
+      ]
+    },
+    {
+      "end": "isTokenValid",
+      "kind": "ok",
+      "mono": true,
+      "heading": "recorded",
+      "lines": [
+        "isTokenValid() \u2192 true \u00b7 no login request"
+      ]
+    },
+    {
+      "after": "listClusters",
+      "plain": true,
+      "kind": "ok",
+      "lines": [
+        "Three tool calls, one login (before the fix: three)"
+      ]
+    }
+  ]
+}

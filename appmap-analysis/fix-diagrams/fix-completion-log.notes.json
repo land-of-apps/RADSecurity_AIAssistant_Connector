@@ -1,0 +1,43 @@
+{
+  "title": "After the fix: a successful call is logged as completed",
+  "subtitle": "AppMap recording of the finding's test (stdio), after the fix \u00b7 appmap-fix branch",
+  "pageTitle": "Completion log fix",
+  "hide": [
+    "main",
+    "toolInputSchema",
+    "isToolkitEnabled",
+    "withRequiredAccountId",
+    "getAccountId",
+    "apiPath",
+    "encodeSegment",
+    "assertSafeEndpoint",
+    "getBaseUrl",
+    "getToken",
+    "isTokenValid",
+    "parseResponseBody",
+    "makeRequest"
+  ],
+  "steps": [
+    {
+      "at": "getLogContext#1",
+      "heading": "1 \u00b7 tool_invoked is logged"
+    },
+    {
+      "at": "getLogContext#2",
+      "heading": "3 \u00b7 tool_execution_completed is logged"
+    }
+  ],
+  "notes": [
+    {
+      "after": "getLogContext#2",
+      "kind": "ok",
+      "mono": true,
+      "heading": "index.ts, the tool handler",
+      "lines": [
+        "const result = await (async () => { switch (toolName) { \u2026 } })();",
+        "logger.info({ \u2026 }, \"tool_execution_completed\");",
+        "return result;"
+      ]
+    }
+  ]
+}

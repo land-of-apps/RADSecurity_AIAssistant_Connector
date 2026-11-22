@@ -1,0 +1,33 @@
+{
+  "title": "After the fix: a page on another website is refused",
+  "subtitle": "AppMap recording of the finding's test (local HTTP mode), after the fix \u00b7 appmap-fix branch",
+  "pageTitle": "Origin fix",
+  "steps": [
+    {
+      "at": "originAllowed",
+      "heading": "1 \u00b7 A page on another site calls a tool"
+    }
+  ],
+  "notes": [
+    {
+      "end": "originAllowed",
+      "kind": "ok",
+      "mono": true,
+      "heading": "recorded",
+      "lines": [
+        "originAllowed('https://example.invalid', 'env') \u2192 false",
+        "answer: 403 Origin not allowed",
+        "no tool runs, no RAD API call"
+      ]
+    },
+    {
+      "after": "originAllowed",
+      "plain": true,
+      "kind": "info",
+      "lines": [
+        "Local mode allows pages on this machine by default; MCP_ALLOWED_ORIGINS lists others.",
+        "The SSE transport gets the same check."
+      ]
+    }
+  ]
+}

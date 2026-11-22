@@ -1,0 +1,42 @@
+{
+  "title": "After the fix: a header cannot lift the operator's read-only setting",
+  "subtitle": "AppMap recording of the fresh-run test, after the fix \u00b7 appmap-fix branch",
+  "pageTitle": "Read-only fix",
+  "hide": [
+    "newServer",
+    "toolInputSchema",
+    "isToolkitEnabled",
+    "header",
+    "parseList",
+    "clientForRequest",
+    "cachedClient"
+  ],
+  "steps": [
+    {
+      "at": "toolkitFiltersForRequest",
+      "heading": "1 \u00b7 Env: read-only. Header: false"
+    }
+  ],
+  "notes": [
+    {
+      "end": "toolkitFiltersForRequest",
+      "kind": "ok",
+      "mono": true,
+      "heading": "recorded",
+      "lines": [
+        "parseReadonly('true')  \u2192 env: true",
+        "parseReadonly('false') \u2192 header: false",
+        "toolkitFiltersForRequest \u2192 { readonly: true }"
+      ]
+    },
+    {
+      "after": "getLogContext",
+      "plain": true,
+      "kind": "ok",
+      "lines": [
+        "run_workflow is refused: \"not enabled for this session\", isError: true",
+        "The mock RAD API receives no workflow run"
+      ]
+    }
+  ]
+}
