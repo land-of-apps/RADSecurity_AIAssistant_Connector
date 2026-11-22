@@ -11,6 +11,7 @@ import {
   ListToolsRequestSchema,
 } from "@modelcontextprotocol/sdk/types.js";
 import express from "express";
+import { createHash } from "node:crypto";
 
 import { RadSecurityClient, CredentialError } from "./client.js";
 import * as containers from "./operations/containers.js";
@@ -61,6 +62,11 @@ type ToolkitType =
   | "dashboards"
   | "integrations";
 
+const ALL_TOOLKITS: ToolkitType[] = [
+  "containers", "clusters", "audit", "images", "kubeobject", "runtime", "findings",
+  "inbox", "workflows", "knowledge_base", "radql", "dashboards", "integrations",
+];
+
 type ToolkitFilters = {
   include?: ToolkitType[];
   exclude?: ToolkitType[];
@@ -106,7 +112,11 @@ function parseReadonly(value?: string): boolean | undefined {
 //   X-Rad-Exclude-Toolkits: comma-separated exclude list (all others enabled)
 //   X-Rad-Readonly: true    expose/allow only read-only tools (drops writes)
 //   X-Rad-Readonly: false   allow writes (needed for writes in a tenant-scoped session)
-function toolkitFiltersForRequest(req: express.Request): ToolkitFilters {
+//
+// With the server's own credentials (MCP_AUTH_MODE=env) the operator's env settings are the
+// limits: a header may narrow them (turn read-only on, leave toolkits out) but never widen them.
+// In header mode each caller brings their own credential, and the headers decide as before.
+function toolkitFiltersForRequest(req: express.Request, authMode = "env"): ToolkitFilters {
   const header = (name: string): string | undefined => {
     const v = req.headers[name];
     return Array.isArray(v) ? v[0] : v;
@@ -119,11 +129,29 @@ function toolkitFiltersForRequest(req: express.Request): ToolkitFilters {
     return items.length ? (items as ToolkitType[]) : undefined;
   };
 
-  const readonly =
-    parseReadonly(header("x-rad-readonly")) ??
-    parseReadonly(process.env.RAD_SECURITY_READONLY);
+  const envReadonly = parseReadonly(process.env.RAD_SECURITY_READONLY);
+  const headerReadonly = parseReadonly(header("x-rad-readonly"));
   const include = parseList(header("x-rad-toolkits"));
   const exclude = parseList(header("x-rad-exclude-toolkits"));
+
+  if (authMode === "env") {
+    const readonly = envReadonly === true ? true : headerReadonly ?? envReadonly;
+    const env = parseToolkitFilters();
+    if (!include && !exclude) {
+      return { ...env, readonly };
+    }
+    // Enabled = allowed by the env filters AND by the header filters.
+    const allowed = ALL_TOOLKITS.filter(
+      (t) => isToolkitEnabled(t, env) && isToolkitEnabled(t, { include, exclude })
+    );
+    // An empty list means "no filter" to isToolkitEnabled, so "nothing allowed" is said as
+    // "every toolkit excluded".
+    return allowed.length
+      ? { include: allowed, readonly }
+      : { exclude: ALL_TOOLKITS, readonly };
+  }
+
+  const readonly = headerReadonly ?? envReadonly;
 
   // A toolkit header, when present, overrides the env filters.
   if (include || exclude) {
@@ -819,6 +847,7 @@ For complete schema: call radql_get_type_metadata with target data_type`,
           "tool_invoked"
         );
 
+        const result = await (async () => {
         switch (toolName) {
           case "list_accounts": {
             const accounts = await client.listTenantAccounts();
@@ -1625,7 +1654,9 @@ For complete schema: call radql_get_type_metadata with target data_type`,
           default:
             throw new Error(`Unknown tool: ${toolName}`);
         }
+        })();
 
+        // Each case returns its result; log the completion, then hand it back.
         const duration = Date.now() - startTime;
         logger.info(
           {
@@ -1635,6 +1666,7 @@ For complete schema: call radql_get_type_metadata with target data_type`,
           },
           "tool_execution_completed"
         );
+        return result;
       } catch (error) {
         const duration = Date.now() - startTime;
         const errorMessage =
@@ -1658,6 +1690,8 @@ For complete schema: call radql_get_type_metadata with target data_type`,
               }),
             },
           ],
+          // Tells the assistant this is a failure, not data (MCP tool result flag).
+          isError: true,
         };
       }
     }
@@ -1673,14 +1707,72 @@ For complete schema: call radql_get_type_metadata with target data_type`,
  *  - "env" mode (default): process-env credentials, single-tenant. Backwards
  *    compatible with existing self-hosted and per-account-pod deployments.
  */
+// Clients are kept per credential, so the session token a client obtains on its first call is
+// reused by the next calls with the same credential instead of logging in again. The key is a
+// hash of the Authorization header (never the header itself); the oldest entry is dropped once
+// the map holds CLIENT_CACHE_LIMIT clients.
+const CLIENT_CACHE_LIMIT = 500;
+const clientCache = new Map<string, RadSecurityClient>();
+
+function cachedClient(key: string, make: () => RadSecurityClient): RadSecurityClient {
+  const existing = clientCache.get(key);
+  if (existing) return existing;
+  const client = make();
+  if (clientCache.size >= CLIENT_CACHE_LIMIT) {
+    const oldest = clientCache.keys().next().value;
+    if (oldest !== undefined) clientCache.delete(oldest);
+  }
+  clientCache.set(key, client);
+  return client;
+}
+
 function clientForRequest(
   req: express.Request,
   authMode: string
 ): RadSecurityClient {
   if (authMode === "header") {
-    return RadSecurityClient.fromAuthHeader(req.headers["authorization"]);
+    const authHeader = req.headers["authorization"];
+    const key = "header:" + createHash("sha256").update(String(authHeader ?? "")).digest("hex");
+    return cachedClient(key, () => RadSecurityClient.fromAuthHeader(authHeader));
   }
-  return RadSecurityClient.fromEnv();
+  return cachedClient("env", () => RadSecurityClient.fromEnv());
+}
+
+// Which browser origins may call the HTTP transports. The MCP transport spec requires servers
+// to check Origin. MCP_ALLOWED_ORIGINS (comma-separated) lists them; "*" allows any. Without it,
+// local mode (MCP_AUTH_MODE=env, where the server uses its own credentials) allows only pages on
+// this machine (localhost, 127.0.0.1, [::1]); hosted mode (header), where each caller brings
+// its own credential, allows any origin as before. Requests without an Origin header (not from
+// a browser page) are unaffected.
+function originAllowed(origin: string, authMode: string): boolean {
+  const configured = (process.env.MCP_ALLOWED_ORIGINS || "")
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean);
+  if (configured.length) {
+    return configured.includes("*") || configured.includes(origin);
+  }
+  if (authMode === "header") return true;
+  try {
+    return ["localhost", "127.0.0.1", "[::1]"].includes(new URL(origin).hostname);
+  } catch {
+    return false;
+  }
+}
+
+function originGuard(authMode: string): express.RequestHandler {
+  return (req, res, next) => {
+    const origin = req.headers.origin;
+    if (origin && !originAllowed(origin, authMode)) {
+      res.status(403).json({
+        jsonrpc: "2.0",
+        error: { code: -32000, message: `Origin not allowed: ${origin}` },
+        id: null,
+      });
+      return;
+    }
+    next();
+  };
 }
 
 async function main() {
@@ -1754,9 +1846,11 @@ async function main() {
       );
 
       const app = express();
+      // SSE always uses the server's own (env) credentials.
+      app.use(originGuard("env"));
       app.use(
         cors({
-          origin: "*",
+          origin: true, // reflect the origin; originGuard has already refused the others
           methods: ["GET", "POST", "OPTIONS", "HEAD"],
           allowedHeaders: ["Content-Type"],
         })
@@ -1814,10 +1908,11 @@ async function main() {
       });
     } else if (transportType === "streamable") {
       const app = express();
+      app.use(originGuard(authMode));
       app.use(express.json());
       app.use(
         cors({
-          origin: "*",
+          origin: true, // reflect the origin; originGuard has already refused the others
           methods: ["GET", "POST", "OPTIONS", "HEAD", "DELETE"],
           allowedHeaders: [
             "Content-Type",
@@ -1877,7 +1972,7 @@ async function main() {
         const transport = new StreamableHTTPServerTransport({
           sessionIdGenerator: undefined,
         });
-        const server = await newServer(client, toolkitFiltersForRequest(req));
+        const server = await newServer(client, toolkitFiltersForRequest(req, authMode));
 
         // Tear both down when the response ends, however it ends. Without this every request
         // leaks a Server and its transport — which matters far more now that one is built per
