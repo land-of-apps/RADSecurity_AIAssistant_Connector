@@ -9,6 +9,7 @@ the fixes, the recordings, how they were made, and the videos.
 | The fixes, with a risk analysis for each | `FIXES.md` (code is on the `appmap-fix` branch) |
 | What a second, fresh run found | `FRESH-RUN.md` |
 | How to set up and record it yourself | `setup/SETUP.md` |
+| Steps to replicate each finding: its test, the command, the recording, what to look for | `STEPS-TO-REPLICATE.md` |
 | The recordings behind each finding (before the fix) | `evidence/` |
 | The same scenarios after the fix | `fix-evidence/` |
 | The fresh-run recordings | `fresh-evidence/` |
