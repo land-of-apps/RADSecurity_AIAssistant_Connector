@@ -1,0 +1,165 @@
+meta:
+  title: RAD's MCP server, as it ran (TikTok)
+  description: >-
+    AppMap recorded RAD Security's MCP server while its tests ran, added the
+    tests no one had written, and found four issues the traces explain.
+  notes: >-
+    Draft v1, Nov 19, 2026. RAD Security colors (theme.yaml), shaped like
+    Kevin's appmap-analyze video: claim, method, findings with their trace, how
+    it stays fixed, where to get it. Every finding picture comes from the
+    appmap-diagram skill (tools/branded-diagrams in the parent folder redraws
+    them). The pictures carry the AppMap logo, so the corner watermark is off on
+    those slides. Each finding slide links to its diagram page in interactive/;
+    when the pages live in a repo, swap each cta url for the repo address.
+    The RAD API was a test stand-in: no RAD account, key or real data was used.
+    Voice: AWS Polly, generative Danielle, built by the studio on export from
+    the captions (needs aws_profile in showcase_settings.yaml). Captions stay on
+    screen with the voice (embedCaptions: true), so it works muted or listened
+    to. Captions say "M C P" and "RAD" so the voice reads them right. Not yet
+    built or exported: do that in the studio.
+  view: embed
+  loop: true
+  captionStyle: chip
+  embedCaptions: true
+  watermark:
+    asset: appmap-mark
+    position: top-right
+    inset: 13%
+    opacity: 0.9
+
+  soundtrack:
+    src: rad-mcp-findings-tiktok-voiceover
+    sync: true
+scenes:
+  - id: hook
+    theme: statement
+    eyebrow: Hook
+    title: RAD's MCP server, as it ran
+    support: RAD Security's MCP server, recorded with AppMap
+    captions:
+      - text: We recorded RAD Security's M C P server with AppMap while its tests ran.
+        durationMs: 5550
+    media: { kind: none }
+    durationMs: 5550
+
+  - id: setup
+    theme: statement
+    eyebrow: Setup first
+    title: Setup first, then every test recorded
+    support: Local copy in our own Docker; the RAD API was a mock
+    captions:
+      - text: First we set up the project, then recorded its tests as traces.
+        durationMs: 4575
+      - text: We ran a local copy in our own Docker, with a mock of the RAD API. No live service was touched.
+        durationMs: 6600
+    media: { kind: none }
+    durationMs: 11175
+
+  - id: any-website
+    theme: console
+    eyebrow: Finding 2
+    title: Pages from other websites can reach it
+    note: Diagram from appmap-diagram, trace "local HTTP mode - a request from another website's page is refused". The server answers with Access-Control-Allow-Origin set to *.
+    captions:
+      - text: Run locally over HTTP, the server answers requests from a page on any website.
+        durationMs: 6375
+      - text: In our test, that page received the cluster list.
+        durationMs: 3625
+    media:
+      kind: image
+      asset: 2-open-to-any-website
+      alt: "Trace diagram: a browser request from another site is allowed, and the cluster list comes back in the answer"
+      fit: contain
+      motion: still
+    cta: { label: Open the diagram, url: interactive/2-open-to-any-website.html, kind: link }
+    watermark: false
+
+    durationMs: 10000
+  - id: any-website-fix
+    theme: console
+    eyebrow: Fix · other websites
+    title: Check where a browser request comes from
+    captions:
+      - text: The fix checks where a browser request comes from. Run locally, it allows only pages on the same machine, unless the operator lists others.
+        durationMs: 9125
+    media:
+      kind: image
+      asset: diff-any-website
+      alt: 'Code change: Check where a browser request comes from'
+      frame: full
+      fit: contain
+      align: top
+      motion: still
+    durationMs: 9125
+  - id: any-website-after
+    theme: console
+    eyebrow: After the fix · other websites
+    title: The other website is refused
+    captions:
+      - text: After the fix, the page from another website is refused, and no tool runs.
+        durationMs: 5475
+      - text: The older S S E mode gets the same check.
+        durationMs: 3575
+      - text: Accept this fix?
+        durationMs: 2125
+    media:
+      kind: image
+      asset: fix-any-website
+      alt: 'AppMap trace after the fix: The other website is refused'
+      frame: full
+      fit: contain
+      align: top
+      motion: still
+    durationMs: 11175
+  - id: readonly
+    theme: console
+    eyebrow: Finding 5 · second run
+    title: A header can lift read-only
+    captions:
+      - text: A second run found that a request header can switch off the operator's read-only setting.
+        durationMs: 5500
+      - text: Because of finding 2, a page on another website could send that header too.
+        durationMs: 5125
+    media:
+      kind: image
+      asset: finding-readonly
+      alt: "AppMap trace: the operator's read-only setting is read, then replaced by the request header, and run_workflow runs"
+      frame: full
+      fit: contain
+      align: top
+      motion: still
+    durationMs: 10625
+  - id: error-flag
+    theme: console
+    eyebrow: Finding 3
+    title: Errors come back looking like data
+    note: Diagram from appmap-diagram, trace "stdio - a tool call that fails upstream is marked as an error". The answer has no isError flag.
+    captions:
+      - text: When the RAD API returns an error, it isn't marked as one, so the agent treats it as data.
+        durationMs: 6425
+    media:
+      kind: image
+      asset: 3-error-not-flagged
+      alt: "Trace diagram: the RAD API returns a 500, the tool handler catches it, and returns the error text without isError"
+      fit: contain
+      motion: still
+    cta: { label: Open the diagram, url: interactive/3-error-not-flagged.html, kind: link }
+    watermark: false
+
+    durationMs: 6425
+  - id: outro
+    theme: statement
+    eyebrow: Review
+    title: Five fixes, ready to review
+    captions:
+      - text: The other fixes are on the appmap-fix branch too, with their tests.
+        durationMs: 4550
+      - text: Which fixes would you like to accept?
+        durationMs: 2825
+    media:
+      kind: image
+      asset: appmap-mark
+      alt: AppMap logo
+      frame: mark
+      motion: zoom-in
+    durationMs: 7375

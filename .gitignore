@@ -304,3 +304,4 @@ cython_debug/
 
 # AppMap
 tmp/appmap/
+.venvs/

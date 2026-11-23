@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Error Not Flagged</title>
+<style>
+:root{
+  --bg:#f7f7f5; --card:#ffffff; --ink:#1d1f23; --muted:#6b7078; --line:#c9ccd1;
+  --lane:#e9ebee; --call:#2f5fd0; --sql:#7a4fc4; --err:#c7362f; --err-bg:#fdecea;
+  --ghost:#8a9099; --client:#b7791f; --client-bg:#fff6e6; --ok:#2e7d4f;
+  --add:#2e7d4f; --del:#c7362f; --chg:#b7791f; --mov:#2f7f99;
+  --mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#15171a; --card:#1e2125; --ink:#e7e9ec; --muted:#9aa0a8; --line:#3a3f46;
+    --lane:#262a30; --call:#7aa2ff; --sql:#b896f5; --err:#ff7a70; --err-bg:#3a1f1d;
+    --ghost:#7d838b; --client:#e3a948; --client-bg:#33291a; --ok:#6ccf94;
+    --add:#6ccf94; --del:#ff7a70; --chg:#e3a948; --mov:#6cc3df;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#15171a; --card:#1e2125; --ink:#e7e9ec; --muted:#9aa0a8; --line:#3a3f46;
+  --lane:#262a30; --call:#7aa2ff; --sql:#b896f5; --err:#ff7a70; --err-bg:#3a1f1d;
+  --ghost:#7d838b; --client:#e3a948; --client-bg:#33291a; --ok:#6ccf94;
+  --add:#6ccf94; --del:#ff7a70; --chg:#e3a948; --mov:#6cc3df;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:20px 16px 40px}
+main{margin:0 auto}
+h1{font-size:19px;margin:0 0 4px}
+.sub{color:var(--muted);margin:0 0 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:14px}
+.diagram{overflow-x:auto;padding:8px 6px}
+.diagram svg{display:block;min-width:600px;width:100%;height:auto}
+
+/* svg text */
+svg text{font-family:inherit;fill:var(--ink);font-size:11.5px}
+svg .mono{font-family:var(--mono)}
+svg .bold{font-weight:700}
+.t-head{font-size:12.5px;font-weight:600;text-anchor:middle}
+.t-headsub{font-size:10.5px;text-anchor:middle;fill:var(--muted)}
+.t-step{font-size:11px;font-weight:700;fill:var(--muted)}
+.t-label{font-size:12px}
+.t-note{font-size:11.5px}
+.t-small{font-size:10.5px}
+.t-muted{fill:var(--muted)}
+.c-call{fill:var(--ink)}
+.c-sql{fill:var(--sql)}
+.c-err,.c-error{fill:var(--err)}
+.c-client{fill:var(--client)}
+.c-info{fill:var(--muted)}
+.c-ok{fill:var(--ok)}
+.d-add{fill:var(--add)} .d-del{fill:var(--del);text-decoration:line-through}
+.d-chg{fill:var(--chg)} .d-mov{fill:var(--mov)}
+
+/* svg shapes */
+.head{fill:var(--lane);stroke:var(--line)}
+.head-client{fill:var(--client-bg);stroke:var(--client);stroke-dasharray:4 3}
+.lifeline{stroke:var(--line);stroke-width:1.2;stroke-dasharray:3 4}
+.setup{fill:var(--lane)}
+.loopbox{fill:none;stroke:var(--line);stroke-dasharray:2 3}
+.act{fill:var(--card);stroke:var(--call)}
+.act-err{fill:var(--err-bg);stroke:var(--err)}
+.note{stroke-width:1}
+.note-client{fill:var(--client-bg);stroke:var(--client)}
+.note-error{fill:var(--err-bg);stroke:var(--err)}
+.note-info{fill:var(--lane);stroke:var(--line)}
+.note-ok{fill:var(--card);stroke:var(--ok)}
+line[class^="s-"],path[class^="s-"]{stroke-width:1.5}
+.s-call{stroke:var(--call)} .s-sql{stroke:var(--sql)} .s-err{stroke:var(--err);stroke-width:1.8}
+.s-client{stroke:var(--client)} .s-add{stroke:var(--add)} .s-del{stroke:var(--del);stroke-dasharray:5 3}
+.s-chg{stroke:var(--chg)} .s-mov{stroke:var(--mov)}
+.dashed{stroke-dasharray:6 4}
+.f-call{fill:var(--call)} .f-sql{fill:var(--sql)} .f-err{fill:var(--err)} .f-client{fill:var(--client)}
+.f-add{fill:var(--add)} .f-del{fill:var(--del)} .f-chg{fill:var(--chg)} .f-mov{fill:var(--mov)}
+
+/* legend */
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--muted);margin-top:8px}
+.lg::before{content:"";display:inline-block;width:18px;height:0;border-top:2px solid var(--line);margin-right:6px;vertical-align:middle}
+.lg-call::before{border-color:var(--call)} .lg-sql::before{border-color:var(--sql)}
+.lg-err::before{border-color:var(--err)} .lg-client::before{border-color:var(--client);border-top-style:dashed}
+.lg-loop::before{border-top-style:dotted} .lg-add::before{border-color:var(--add)}
+.lg-del::before{border-color:var(--del);border-top-style:dashed} .lg-chg::before{border-color:var(--chg)}
+.lg-mov::before{border-color:var(--mov)}
+
+/* RAD Security theme, added by brand-diagram.mjs */
+:root,:root:not([data-theme="light"]),:root[data-theme="dark"],:root[data-theme="light"]{--bg:#06060c; --card:#131739; --ink:#eef0f6; --muted:#8f92b3; --line:#2e3566; --lane:#1a1f45; --call:#00c18d; --sql:#993fe3; --err:#ff5c7a; --err-bg:#3a1226; --ghost:#6b6f8f; --client:#b67cf0; --client-bg:#241540; --ok:#00c18d; --add:#00c18d; --del:#ff5c7a; --chg:#f2b84b; --mov:#6cc3df; --mono:Menlo, 'Liberation Mono', monospace;}
+body{font-family:Inter, 'Liberation Sans', Arial, sans-serif}
+
+</style>
+</head>
+<body>
+<main style="max-width:1014px">
+  <h1>A failed tool call comes back looking like a success</h1>
+  <p class="sub">AppMap trace of the scenario test &quot;stdio: a tool call that fails upstream is marked as an error&quot; · local commit on 9b8c3ea · finding 3</p>
+  <div class="card diagram">
+<svg viewBox="0 0 954 638" role="img" aria-label="A failed tool call comes back looking like a success">
+<defs>
+<marker id="m-call" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="f-call"/></marker>
+<marker id="m-sql" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="f-sql"/></marker>
+<marker id="m-err" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="f-err"/></marker>
+<marker id="m-client" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="f-client"/></marker>
+<marker id="m-add" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="f-add"/></marker>
+<marker id="m-del" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="f-del"/></marker>
+<marker id="m-chg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="f-chg"/></marker>
+<marker id="m-mov" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="f-mov"/></marker>
+</defs>
+<rect x="10" y="10" width="140" height="40" rx="7" class="head head-client"/>
+<text x="80" y="28" class="t-head">Tool call handler</text>
+<text x="80" y="43" class="t-headsub c-client">in index.ts</text>
+<line x1="80" y1="50" x2="80" y2="608" class="lifeline"/>
+<rect x="200" y="10" width="140" height="40" rx="7" class="head"/>
+<text x="270" y="35" class="t-head">src</text>
+<line x1="270" y1="50" x2="270" y2="608" class="lifeline"/>
+<rect x="412" y="10" width="140" height="40" rx="7" class="head"/>
+<text x="482" y="35" class="t-head">operations</text>
+<line x1="482" y1="50" x2="482" y2="608" class="lifeline"/>
+<rect x="602" y="10" width="140" height="40" rx="7" class="head head-client"/>
+<text x="672" y="28" class="t-head">RAD API</text>
+<text x="672" y="43" class="t-headsub c-client" textLength="128" lengthAdjust="spacingAndGlyphs">the test's fake, answers 500</text>
+<line x1="672" y1="50" x2="672" y2="608" class="lifeline"/>
+<rect x="270" y="176" width="12" height="14" class="act act-call"/>
+<rect x="270" y="212" width="12" height="14" class="act act-call"/>
+<rect x="264" y="146" width="12" height="132" class="act act-err"/>
+<rect x="476" y="112" width="12" height="256" class="act act-err"/>
+<rect x="264" y="484" width="12" height="14" class="act act-call"/>
+<text x="10" y="78" class="t-step">1 · The agent asks for the cluster list</text>
+<text x="281" y="104" text-anchor="middle" class="t-label mono c-client">listClusters()</text>
+<line x1="80" y1="112" x2="475" y2="112" class="s-client dashed" marker-end="url(#m-client)"/>
+<text x="376" y="138" text-anchor="middle" class="t-label mono c-call">makeRequest()</text>
+<line x1="482" y1="146" x2="277" y2="146" class="s-call" marker-end="url(#m-call)"/>
+<path d="M276,166 h40 v18 h-34" fill="none" class="s-call" marker-end="url(#m-call)"/>
+<text x="324" y="179" class="t-label mono">getToken()</text>
+<path d="M276,202 h40 v18 h-34" fill="none" class="s-call" marker-end="url(#m-call)"/>
+<text x="324" y="215" class="t-label mono">parseResponseBody()</text>
+<text x="10" y="244" class="t-step">2 · The RAD API fails with a 500</text>
+<text x="376" y="270" text-anchor="middle" class="t-label c-err bold">raises Error</text>
+<line x1="264" y1="278" x2="475" y2="278" class="s-err" marker-end="url(#m-err)"/>
+<rect x="200" y="290" width="231.9" height="44" rx="7" class="note note-error"/>
+<text x="212" y="308" class="t-note c-error">&quot;HTTP error! status: 500 error: {</text>
+<text x="212" y="324" class="t-note c-error">&quot;message&quot;: &quot;upstream failure&quot; }&quot;</text>
+<text x="281" y="360" text-anchor="middle" class="t-label c-err bold">raises Error</text>
+<line x1="476" y1="368" x2="87" y2="368" class="s-err" marker-end="url(#m-err)"/>
+<rect x="10" y="380" width="231.9" height="44" rx="7" class="note note-error"/>
+<text x="22" y="398" class="t-note c-error">&quot;HTTP error! status: 500 error: {</text>
+<text x="22" y="414" class="t-note c-error">&quot;message&quot;: &quot;upstream failure&quot; }&quot;</text>
+<text x="10" y="450" class="t-step">3 · The server logs the failure</text>
+<text x="175" y="476" text-anchor="middle" class="t-label mono c-client">getLogContext()</text>
+<line x1="80" y1="484" x2="263" y2="484" class="s-client dashed" marker-end="url(#m-client)"/>
+<rect x="602" y="502" width="341.40000000000003" height="60" rx="7" class="note note-error"/>
+<text x="614" y="520" class="t-note c-error bold">index.ts:1652</text>
+<text x="614" y="536" xml:space="preserve" class="t-note c-error mono">return { content: [{ text: '{&quot;error&quot;: …}' }] }</text>
+<text x="614" y="552" xml:space="preserve" class="t-note c-error mono">// no isError: true</text>
+<text x="471" y="588" text-anchor="middle" class="t-note bold c-error">The agent gets isError undefined, so the failure reads like data.</text>
+<text x="477" y="630" text-anchor="middle" class="t-muted t-small">Calls, SQL and exceptions are from the recording. Dashed lanes and boxes are drawn from the source.</text>
+</svg>
+  <div class="legend"><span class="lg lg-call">function call (recorded)</span><span class="lg lg-err">exception (recorded)</span><span class="lg lg-client">not recorded (from source)</span></div>
+  </div>
+</main>
+</body>
+</html>

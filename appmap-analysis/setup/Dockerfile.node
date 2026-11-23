@@ -1,0 +1,3 @@
+# Recording image for the Node examples. Build: docker build -f Dockerfile.node -t appmap-lab-node22 .
+FROM node:22-slim
+WORKDIR /src

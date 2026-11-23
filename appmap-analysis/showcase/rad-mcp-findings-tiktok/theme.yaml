@@ -1,0 +1,50 @@
+# =============================================================
+# RAD MCP SERVER FINDINGS SHOWCASE — THEME (RAD Security colors, not AppMap's)
+#
+# Colors sampled from the rendered radsecurity.ai home page on Nov 19, 2026
+# (radsecurity-homepage-color-reference.png beside this file):
+#   near-black page          #06060C
+#   navy panels              #131739
+#   green "RADBot" text      #00C18D
+#   purple Free Trial border #993FE3
+#   indigo button            #4444AC
+#   muted body text          #8082A3
+#   glow behind the hero     #1E1D50
+# The diagrams in assets/ use the same palette (tools/branded-diagrams).
+# =============================================================
+
+colors:
+  background: "#06060c"
+  foreground: "#eef0f6"
+  card: "#131739"
+  card-foreground: "#eef0f6"
+  primary: "#00c18d"
+  primary-foreground: "#06060c"
+  secondary: "#131739"
+  secondary-foreground: "#eef0f6"
+  muted: "#1a1f45"
+  muted-foreground: "#8f92b3"
+  accent: "#993fe3"
+  accent-foreground: "#ffffff"
+  border: "rgba(153, 63, 227, 0.30)"
+  support: "#8f92b3"
+  caption-chip: "rgba(6, 6, 12, 0.84)"
+  caption-text: "#eef0f6"
+  caption-word: "#00c18d"
+  watermark-text: "#eef0f6"
+
+fonts:
+  display: '"Inter", ui-sans-serif, system-ui, sans-serif'
+  body: '"Inter", ui-sans-serif, system-ui, sans-serif'
+  load:
+    - https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap
+
+atmosphere:
+  # Near-black stage, a soft indigo glow at the top, green to purple for accents.
+  gradient-stage: >-
+    radial-gradient(120% 70% at 50% 0%, rgba(30, 29, 80, 0.85),
+    transparent 62%), linear-gradient(180deg, #0a0a18 0%, #06060c 100%)
+  gradient-accent: "linear-gradient(90deg, #00c18d 0%, #993fe3 100%)"
+  shadow-device: >-
+    0 40px 120px -30px rgba(0, 0, 0, 0.9), 0 0 90px -20px
+    rgba(68, 68, 172, 0.35)
