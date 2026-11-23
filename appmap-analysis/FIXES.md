@@ -27,3 +27,8 @@ Tests: `npm test` — all 23 pass (scenario, fresh-run and existing). They use a
 | 3 | A revoked or rotated credential keeps working until its cached session token expires (up to about four hours) | Low to medium | Lower the cache lifetime, or clear the entry when the RAD API answers 401; the key is a hash, so no secret is kept as a map key |
 | 4 | None expected | Very low | — |
 | N1 | An env-mode deployment that relied on `X-Rad-Readonly: false` to enable writes despite `RAD_SECURITY_READONLY=true` loses writes | Low; that is the behaviour the fix removes | Unset `RAD_SECURITY_READONLY` (tenant-scoped sessions stay read-only by default) or set it to false |
+
+## Before and after, as AppMap recorded it
+
+Each fix's before graph, code change and after graph are side by side in
+[`before-after/BEFORE-AFTER.md`](before-after/BEFORE-AFTER.md).

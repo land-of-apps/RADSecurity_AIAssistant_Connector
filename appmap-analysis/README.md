@@ -14,6 +14,7 @@ the fixes, the recordings, how they were made, and the videos.
 | The same scenarios after the fix | `fix-evidence/` |
 | The fresh-run recordings | `fresh-evidence/` |
 | Every recording from the last runs, not just the curated ones | `traces/` |
+| Each fix: before graph, code change, after graph | `before-after/BEFORE-AFTER.md` |
 | Diagrams for each fix (PNG, HTML, and the notes that drew them) | `fix-diagrams/` |
 | The videos: 4:3 and TikTok | `videos/` |
 | The Showcase Studio sources for both videos | `showcase/` |
