@@ -65,3 +65,26 @@ From the report: A successful tool call is never logged as completed — [src/in
 - **Saved recording:** `evidence/stdio-success-not-logged.appmap.json`
 - **After the fix:** check out `appmap-fix` and run the same command; the test passes. `FIXES.md` names the matching recording in `fix-evidence/`.
 - **What to look for:** the report section above names the events and recorded values; open the recording in the AppMap extension, or print its calls with the appmap-analyze skill's `analyze.mjs tree <recording> --params`.
+
+## Browse the recordings
+
+The AppMap command-line tool has a small web interface for looking through recordings: a
+dashboard, the endpoints, the hotspots (where time went), and each recording's call tree.
+From the project folder:
+
+```sh
+npx @appland/appmap@latest query ui --appmap-dir appmap-analysis/evidence
+npx @appland/appmap@latest query ui --appmap-dir appmap-analysis/fix-evidence
+npx @appland/appmap@latest query ui --appmap-dir appmap-analysis/fresh-evidence
+npx @appland/appmap@latest query ui --appmap-dir appmap-analysis/traces
+npx @appland/appmap@latest query ui --appmap-dir tmp/appmap    # anything you recorded yourself
+```
+
+`evidence/` holds the recordings behind the findings, `fix-evidence/` the same scenarios after
+the fix, `fresh-evidence/` a second run, and `traces/` every recording from the last runs.
+
+It opens in your browser. Add `--port 4000` for a fixed address, or `--no-open` when an agent
+starts it for someone else. It runs only on the computer that starts it (localhost), so the
+person looking has to be on that computer. To share with someone elsewhere, use the videos or
+the diagram pages. From the command line, or for an agent: `appmap query tree <recording>`,
+`appmap query hotspots`, and `appmap query mcp` (the same queries as tools for an AI agent).
