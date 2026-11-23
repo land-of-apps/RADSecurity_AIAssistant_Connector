@@ -70,14 +70,14 @@ From the report: A successful tool call is never logged as completed — [src/in
 
 The AppMap command-line tool has a small web interface for looking through recordings: a
 dashboard, the endpoints, the hotspots (where time went), and each recording's call tree.
-From the project folder:
+First build each folder's index (once, and again after adding recordings); without it `query ui` stops with "query DB not found". From the project folder:
 
 ```sh
-npx @appland/appmap@latest query ui --appmap-dir appmap-analysis/evidence
-npx @appland/appmap@latest query ui --appmap-dir appmap-analysis/fix-evidence
-npx @appland/appmap@latest query ui --appmap-dir appmap-analysis/fresh-evidence
-npx @appland/appmap@latest query ui --appmap-dir appmap-analysis/traces
-npx @appland/appmap@latest query ui --appmap-dir tmp/appmap    # anything you recorded yourself
+npx @appland/appmap@latest index --appmap-dir appmap-analysis/evidence && npx @appland/appmap@latest query ui --appmap-dir appmap-analysis/evidence
+npx @appland/appmap@latest index --appmap-dir appmap-analysis/fix-evidence && npx @appland/appmap@latest query ui --appmap-dir appmap-analysis/fix-evidence
+npx @appland/appmap@latest index --appmap-dir appmap-analysis/fresh-evidence && npx @appland/appmap@latest query ui --appmap-dir appmap-analysis/fresh-evidence
+npx @appland/appmap@latest index --appmap-dir appmap-analysis/traces && npx @appland/appmap@latest query ui --appmap-dir appmap-analysis/traces
+npx @appland/appmap@latest index --appmap-dir tmp/appmap && npx @appland/appmap@latest query ui --appmap-dir tmp/appmap    # anything you recorded yourself
 ```
 
 `evidence/` holds the recordings behind the findings, `fix-evidence/` the same scenarios after
@@ -87,4 +87,5 @@ It opens in your browser. Add `--port 4000` for a fixed address, or `--no-open` 
 starts it for someone else. It runs only on the computer that starts it (localhost), so the
 person looking has to be on that computer. To share with someone elsewhere, use the videos or
 the diagram pages. From the command line, or for an agent: `appmap query tree <recording>`,
-`appmap query hotspots`, and `appmap query mcp` (the same queries as tools for an AI agent).
+`appmap query hotspots`, and `appmap query mcp` (the same queries as tools for an AI agent). To give Claude Code those tools for an indexed folder:
+`claude mcp add appmap-query -- npx -y @appland/appmap@latest query mcp --appmap-dir <folder>`.
