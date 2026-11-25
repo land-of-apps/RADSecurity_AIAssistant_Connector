@@ -23,3 +23,9 @@ Recordings are AppMap JSON. Open them in the AppMap extension for VS Code or Jet
 read them with the AppMap CLI.
 
 Nothing here was shared with the project's maintainers. The repository is private.
+
+## Review, 25 Nov 2026
+
+- `RUNTIME-REVIEW.md`: rerun results against the current upstream code. It covers how each finding was detected at runtime, coverage against IAST / RASP / DAST and runtime-reliability classes (including the gaps that were not tested), an exploitability confidence for each issue, and questions for review.
+- `static-scan/`: Semgrep (and, for Python, Bandit) output on the published code, used for "why a static scan missed it".
+- Disclosure draft for the company: `DISCLOSURE-DRAFT.md` (not sent).
